@@ -31,13 +31,13 @@ const renderFunctions: TestRunnerConfig = {
     }
 
     const image = await page.screenshot();
-    const useFailureThreshold = context.id === 'geolocation--loading' || context.id === 'staticfilters--searchable' || isMapboxMapStory;
+    const allowsMinorDiff = context.id === 'geolocation--loading' || context.id === 'staticfilters--searchable';
+    const defaultFailureThreshold = allowsMinorDiff ? 0.005 : 0;
     expect(image).toMatchImageSnapshot({
       customSnapshotsDir,
       customSnapshotIdentifier: context.id,
-      failureThreshold: useFailureThreshold
-        ? 0.005
-        : 0,
+      // Live basemap labels can shift between runs. Allow up to 1% of pixels to differ.
+      failureThreshold: isMapboxMapStory ? 0.01 : defaultFailureThreshold,
       failureThresholdType: 'percent'
     });
   },
