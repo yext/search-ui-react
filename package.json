@@ -1,6 +1,6 @@
 {
   "name": "@yext/search-ui-react",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "description": "A library of React Components for powering Yext Search integrations",
   "author": "watson@yext.com",
   "license": "BSD-3-Clause",
@@ -176,7 +176,7 @@
     "@tailwindcss/typography": "^0.5.9",
     "@yext/analytics": "^1.0.2",
     "classnames": "^2.3.1",
-    "i18next": "^25.2.1",
+    "i18next": "^26.7.2",
     "lodash": "^4.18.1",
     "lodash-es": "^4.18.1",
     "mapbox-gl": "^3.20.0",
