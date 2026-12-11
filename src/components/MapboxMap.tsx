@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import mapboxgl from 'mapbox-gl';
+import type mapboxgl from 'mapbox-gl';
 import { Result, useSearchState, SelectableStaticFilter } from '@yext/search-headless-react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedFunction } from '../hooks/useDebouncedFunction';
@@ -282,7 +282,36 @@ export interface MapboxMapProps<T> {
  *
  * @public
  */
-export function MapboxMap<T>({
+export function MapboxMap<T>(props: MapboxMapProps<T>): React.JSX.Element {
+  const iframeMapbox = (props.iframeWindow as (Window & { mapboxgl?: typeof mapboxgl }) | undefined)?.mapboxgl;
+  const [bundledMapbox, setBundledMapbox] = useState<typeof mapboxgl>();
+
+  useEffect(() => {
+    if (iframeMapbox) {
+      return;
+    }
+    let active = true;
+    void import('mapbox-gl').then(({ default: mapboxInstance }) => {
+      if (active) {
+        setBundledMapbox(mapboxInstance);
+      }
+    }, error => {
+      if (active) {
+        console.error('Unable to load Mapbox GL.', error);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [iframeMapbox]);
+
+  const mapboxInstance = iframeMapbox ?? bundledMapbox;
+  return mapboxInstance
+    ? <MapboxMapContent {...props} mapboxInstance={mapboxInstance} />
+    : <div className='h-full w-full' />;
+}
+
+function MapboxMapContent<T>({
   mapboxAccessToken,
   mapboxOptions,
   excludeMapFromTabOrder = false,
@@ -294,11 +323,11 @@ export function MapboxMap<T>({
   allowUpdates = false,
   onPinClick,
   markerOptionsOverride,
-}: MapboxMapProps<T>): React.JSX.Element {
+  mapboxInstance,
+}: MapboxMapProps<T> & { mapboxInstance: typeof mapboxgl }): React.JSX.Element {
   const { t } = useTranslation();
   const mapLabel = t('searchResultsMap');
   const mapDescription = t('mapDescription');
-  const mapboxInstance = (iframeWindow as Window & { mapboxgl?: typeof mapboxgl })?.mapboxgl ?? mapboxgl;
   // keep the mapbox access token in sync with prop changes.
   useEffect(() => {
     mapboxInstance.accessToken = mapboxAccessToken;
@@ -516,7 +545,7 @@ export function MapboxMap<T>({
         };
         map.current = new mapboxInstance.Map(options);
         const nativeMap = map.current;
-        mapFacade.current = createMapInstanceFacade(nativeMap);
+        mapFacade.current = createMapInstanceFacade(nativeMap, mapboxInstance.LngLat);
         nativeMap.resize();
         const nav = new mapboxInstance.NavigationControl({
           showCompass: false,
@@ -570,7 +599,10 @@ export function MapboxMap<T>({
       if (!bounds) {
         return;
       }
-      onDragDebounced(toMapCenter(nativeMap.getCenter()), toMapBounds(bounds));
+      onDragDebounced(
+        toMapCenter(nativeMap.getCenter(), mapboxInstance.LngLat),
+        toMapBounds(bounds, mapboxInstance.LngLat)
+      );
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (KEYBOARD_MOVE_KEYS.has(event.key)) {
@@ -602,7 +634,7 @@ export function MapboxMap<T>({
       nativeMap.off('move', onMove);
       nativeMap.off('moveend', clearPendingKeyboardMove);
     };
-  }, [onDragDebounced]);
+  }, [mapboxInstance, onDragDebounced]);
 
   // resize the map when its iframe container changes size.
   useEffect(() => {
@@ -779,7 +811,7 @@ export function MapboxMap<T>({
   );
 }
 
-function toMapCenter(lngLat: mapboxgl.LngLat): MapCenter {
+function toMapCenter(lngLat: mapboxgl.LngLat, LngLat: typeof mapboxgl.LngLat): MapCenter {
   const coordinate = {
     latitude: lngLat.lat,
     longitude: lngLat.lng
@@ -787,13 +819,13 @@ function toMapCenter(lngLat: mapboxgl.LngLat): MapCenter {
 
   return {
     ...coordinate,
-    wrap: () => toMapCenter(lngLat.wrap()),
+    wrap: () => toMapCenter(lngLat.wrap(), LngLat),
     toArray: () => lngLat.toArray(),
     toString: () => lngLat.toString(),
     distanceTo: (nextCoordinate: Coordinate) => lngLat.distanceTo(
-      new mapboxgl.LngLat(nextCoordinate.longitude, nextCoordinate.latitude)
+      new LngLat(nextCoordinate.longitude, nextCoordinate.latitude)
     ),
-    toBounds: (radius?: number) => toMapBounds(lngLat.toBounds(radius)),
+    toBounds: (radius?: number) => toMapBounds(lngLat.toBounds(radius), LngLat),
     toEcef: (altitude: number) => lngLat.toEcef(altitude)
   };
 }
@@ -806,13 +838,13 @@ function restoreAttribute(element: HTMLElement, name: string, value: string | nu
   }
 }
 
-function toMapBounds(bounds: mapboxgl.LngLatBounds): MapBounds {
+function toMapBounds(bounds: mapboxgl.LngLatBounds, LngLat: typeof mapboxgl.LngLat): MapBounds {
   return {
     setNorthEast: (coordinate: Coordinate) => toMapBounds(
-      bounds.setNorthEast(toNativeCoordinate(coordinate))
+      bounds.setNorthEast(toNativeCoordinate(coordinate)), LngLat
     ),
     setSouthWest: (coordinate: Coordinate) => toMapBounds(
-      bounds.setSouthWest(toNativeCoordinate(coordinate))
+      bounds.setSouthWest(toNativeCoordinate(coordinate)), LngLat
     ),
     extend: (coordinateOrBounds: Coordinate | MapBounds) => toMapBounds(
       bounds.extend(
@@ -822,13 +854,13 @@ function toMapBounds(bounds: mapboxgl.LngLatBounds): MapBounds {
             toNativeCoordinate(coordinateOrBounds.getNorthEast())
           ]
           : toNativeCoordinate(coordinateOrBounds)
-      )
+      ), LngLat
     ),
-    getCenter: () => toMapCenter(bounds.getCenter()),
-    getSouthWest: () => toMapCenter(bounds.getSouthWest()),
-    getNorthEast: () => toMapCenter(bounds.getNorthEast()),
-    getNorthWest: () => toMapCenter(bounds.getNorthWest()),
-    getSouthEast: () => toMapCenter(bounds.getSouthEast()),
+    getCenter: () => toMapCenter(bounds.getCenter(), LngLat),
+    getSouthWest: () => toMapCenter(bounds.getSouthWest(), LngLat),
+    getNorthEast: () => toMapCenter(bounds.getNorthEast(), LngLat),
+    getNorthWest: () => toMapCenter(bounds.getNorthWest(), LngLat),
+    getSouthEast: () => toMapCenter(bounds.getSouthEast(), LngLat),
     getWest: () => bounds.getWest(),
     getSouth: () => bounds.getSouth(),
     getEast: () => bounds.getEast(),
@@ -883,7 +915,7 @@ function toNativeMarkerOptions(markerOptions: MapMarkerOptions): mapboxgl.Marker
   return { ...markerOptions };
 }
 
-function createMapInstanceFacade(map: mapboxgl.Map): MapInstance {
+function createMapInstanceFacade(map: mapboxgl.Map, LngLat: typeof mapboxgl.LngLat): MapInstance {
   return {
     fitBounds: (bounds, options) => {
       map.fitBounds(
@@ -899,9 +931,9 @@ function createMapInstanceFacade(map: mapboxgl.Map): MapInstance {
     },
     getBounds: () => {
       const bounds = map.getBounds();
-      return bounds ? toMapBounds(bounds) : undefined;
+      return bounds ? toMapBounds(bounds, LngLat) : undefined;
     },
-    getCenter: () => toMapCenter(map.getCenter()),
+    getCenter: () => toMapCenter(map.getCenter(), LngLat),
     getNativeInstance: () => map,
     resize: () => {
       map.resize();
