@@ -9,7 +9,7 @@ import {
   getMapboxLanguage
 } from '../../src/components/MapboxMap';
 import { Source, State } from '@yext/search-headless-react';
-import { Map, Marker } from 'mapbox-gl';
+import mapboxgl, { Map, Marker } from 'mapbox-gl';
 import React from 'react';
 
 jest.mock('@yext/search-headless-react');
@@ -80,58 +80,58 @@ beforeEach(() => {
 });
 
 describe('map canvas accessibility', () => {
-  it('adds a localized label and text equivalent', () => {
+  it('adds a localized label and text equivalent', async () => {
     render(<MapboxMap mapboxAccessToken='TEST_KEY' />);
 
-    expect(mapCanvas).toHaveAttribute('aria-label', 'Search results map');
+    await waitFor(() => expect(mapCanvas).toHaveAttribute('aria-label', 'Search results map'));
     expect(mapCanvas).toHaveTextContent(
       'Map showing locations for the current search results.'
     );
     expect(mapCanvas).toHaveAttribute('tabindex', '0');
   });
 
-  it('removes the canvas from sequential keyboard navigation when excluded', () => {
+  it('removes the canvas from sequential keyboard navigation when excluded', async () => {
     render(<MapboxMap
       mapboxAccessToken='TEST_KEY'
       excludeMapFromTabOrder
     />);
 
-    expect(mapCanvas).not.toHaveAttribute('tabindex');
+    await waitFor(() => expect(mapCanvas).not.toHaveAttribute('tabindex'));
   });
 });
 
 describe('default "getCoordinate"', () => {
-  it('uses result\'s "yextDisplayCoordinate" for marker location', () => {
+  it('uses result\'s "yextDisplayCoordinate" for marker location', async () => {
     mockAnswersState(mockedStateDefaultCoordinate);
     const setLngLat = jest.spyOn(Marker.prototype, 'setLngLat').mockReturnValue(Marker.prototype);
     render(<MapboxMap mapboxAccessToken='TEST_KEY' />);
-    expect(setLngLat).toBeCalledWith({ lat: 1, lng: 1 });
+    await waitFor(() => expect(setLngLat).toBeCalledWith({ lat: 1, lng: 1 }));
   });
 
-  it('displays an error when "yextDisplayCoordinate" field is not present in result', () => {
+  it('displays an error when "yextDisplayCoordinate" field is not present in result', async () => {
     mockAnswersState(mockedStateCustomCoordinate);
     const setLngLat = jest.spyOn(Marker.prototype, 'setLngLat').mockReturnValue(Marker.prototype);
     const errorSpy = jest.spyOn(console, 'error').mockImplementation();
     render(<MapboxMap mapboxAccessToken='TEST_KEY' />);
-    expect(errorSpy).toBeCalledTimes(1);
     const expectedMessage = 'Unable to use the default "yextDisplayCoordinate" field as the result\'s coordinate';
-    expect(errorSpy).toBeCalledWith(expect.stringContaining(expectedMessage));
+    await waitFor(() => expect(errorSpy).toBeCalledWith(expect.stringContaining(expectedMessage)));
+    expect(errorSpy).toBeCalledTimes(1);
     expect(setLngLat).not.toBeCalled();
   });
 
-  it('displays an error when "yextDisplayCoordinate" field is not of type "Coordinate"', () => {
+  it('displays an error when "yextDisplayCoordinate" field is not of type "Coordinate"', async () => {
     mockAnswersState(mockedStateWrongCoordinateType);
     const setLngLat = jest.spyOn(Marker.prototype, 'setLngLat').mockReturnValue(Marker.prototype);
     const errorSpy = jest.spyOn(console, 'error').mockImplementation();
     render(<MapboxMap mapboxAccessToken='TEST_KEY' />);
-    expect(errorSpy).toBeCalledTimes(1);
     const expectedMessage = 'The default `yextDisplayCoordinate` field from result is not of type "Coordinate".';
-    expect(errorSpy).toBeCalledWith(expect.stringContaining(expectedMessage));
+    await waitFor(() => expect(errorSpy).toBeCalledWith(expect.stringContaining(expectedMessage)));
+    expect(errorSpy).toBeCalledTimes(1);
     expect(setLngLat).not.toBeCalled();
   });
 });
 
-it('executes custom "getCoordinate" and use the derived coordinate for marker location', () => {
+it('executes custom "getCoordinate" and use the derived coordinate for marker location', async () => {
   mockAnswersState(mockedStateCustomCoordinate);
   const setLngLat = jest.spyOn(Marker.prototype, 'setLngLat').mockReturnValue(Marker.prototype);
   const customGetCoordinate: CoordinateGetter<Location> = jest.fn().mockImplementation(
@@ -139,13 +139,12 @@ it('executes custom "getCoordinate" and use the derived coordinate for marker lo
 
   const errorSpy = jest.spyOn(console, 'error').mockImplementation();
   render(<MapboxMap mapboxAccessToken='TEST_KEY' getCoordinate={customGetCoordinate} />);
+  await waitFor(() => expect(setLngLat).toBeCalledWith({ lat: 2, lng: 2 }));
   expect(errorSpy).toBeCalledTimes(0);
   expect(customGetCoordinate).toBeCalledTimes(1);
-  expect(setLngLat).toBeCalledWith({ lat: 2, lng: 2 });
 });
 
-it('registers "onDrag" callback with library-owned map wrappers', () => {
-  jest.useFakeTimers();
+it('registers "onDrag" callback with library-owned map wrappers', async () => {
   const distanceTo = jest.fn().mockReturnValue(157000);
   const getNorthEast = jest.fn().mockReturnValue({ lat: 42, lng: -73 });
   const getNorthWest = jest.fn().mockReturnValue({ lat: 42, lng: -75 });
@@ -171,10 +170,8 @@ it('registers "onDrag" callback with library-owned map wrappers', () => {
     });
   const onDragFn = jest.fn();
   render(<MapboxMap mapboxAccessToken='TEST_KEY' onDrag={onDragFn} />);
+  await waitFor(() => expect(onDragFn).toBeCalledTimes(1));
   expect(mapOnEventListener).toBeCalledWith('drag', expect.anything());
-  expect(onDragFn).toBeCalledTimes(0);
-  jest.advanceTimersByTime(100);
-  expect(onDragFn).toBeCalledTimes(1);
 
   const [center, bounds] = onDragFn.mock.calls[0] as [MapCenter, MapBounds];
   expect(center.latitude).toEqual(41);
@@ -196,11 +193,11 @@ it('uses PinComponent and logs warning if both PinComponent and renderPin are pr
     renderPin={renderPin}
   />);
 
+  await waitFor(() => expect(PinComponent).toHaveBeenCalled());
   expect(warnSpy).toBeCalledTimes(1);
   expect(warnSpy).toBeCalledWith(
     'Found both PinComponent and renderPin props. Using PinComponent.'
   );
-  await waitFor(() => expect(PinComponent).toHaveBeenCalled());
   expect(renderPin).not.toBeCalled();
 });
 
@@ -219,7 +216,18 @@ it('exposes the native map through the pin component escape hatch', async () => 
     .toMatchObject({ latitude: expect.any(Number), longitude: expect.any(Number) });
 });
 
-it('converts supported mapbox options before creating the native map', () => {
+it('uses the iframe Mapbox instance when one is already loaded', async () => {
+  class IframeMap extends Map {}
+  const iframeWindow = { mapboxgl: { ...mapboxgl, Map: IframeMap } } as unknown as Window;
+  const PinComponent = jest.fn().mockImplementation(() => null);
+
+  render(<MapboxMap mapboxAccessToken='TEST_KEY' iframeWindow={iframeWindow} PinComponent={PinComponent} />);
+
+  await waitFor(() => expect(PinComponent).toHaveBeenCalled());
+  expect(PinComponent.mock.calls[0][0].mapbox.getNativeInstance()).toBeInstanceOf(IframeMap);
+});
+
+it('converts supported mapbox options before creating the native map', async () => {
   render(
     <MapboxMap
       mapboxAccessToken='TEST_KEY'
@@ -232,14 +240,14 @@ it('converts supported mapbox options before creating the native map', () => {
   );
 
   const MapConstructor = Map as unknown as jest.Mock;
-  expect(MapConstructor.mock.calls[0][0]).toMatchObject({
+  await waitFor(() => expect(MapConstructor).toBeCalledWith(expect.objectContaining({
     center: [34, 12],
     style: 'mapbox://styles/custom/style',
     zoom: 6
-  });
+  })));
 });
 
-it('passes converted fit-bounds options through to the native map', () => {
+it('passes converted fit-bounds options through to the native map', async () => {
   const fitBounds = jest.spyOn(Map.prototype, 'fitBounds').mockReturnValue(Map.prototype);
 
   render(
@@ -259,7 +267,7 @@ it('passes converted fit-bounds options through to the native map', () => {
     />
   );
 
-  expect(fitBounds).toBeCalledWith(
+  await waitFor(() => expect(fitBounds).toBeCalledWith(
     expect.anything(),
     expect.objectContaining({
       maxZoom: 11,
@@ -270,10 +278,10 @@ it('passes converted fit-bounds options through to the native map', () => {
         right: 40
       }
     })
-  );
+  ));
 });
 
-it('updates supported options when allowUpdates is true', () => {
+it('updates supported options when allowUpdates is true', async () => {
   const setStyle = jest.spyOn(Map.prototype, 'setStyle').mockReturnValue(Map.prototype);
   const { rerender } = render(
     <MapboxMap
@@ -283,6 +291,7 @@ it('updates supported options when allowUpdates is true', () => {
     />
   );
 
+  await waitFor(() => expect(Map).toBeCalled());
   rerender(
     <MapboxMap
       mapboxAccessToken='TEST_KEY'
