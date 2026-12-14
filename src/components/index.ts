@@ -197,9 +197,6 @@ export type {
   ApplyFiltersButtonProps
 } from './ApplyFiltersButton';
 
-export {
-  MapboxMap
-} from './MapboxMap';
 export type {
   PinComponent,
   PinComponentProps,
@@ -214,7 +211,7 @@ export type {
   OnDragHandler,
   CoordinateGetter,
   Coordinate
-} from './MapboxMap';
+} from './MapboxMapWithRuntime';
 
 export {
   renderHighlightedValue

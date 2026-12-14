@@ -8,8 +8,9 @@ import {
   MapCenter,
   getMapboxLanguage
 } from '../../src/components/MapboxMap';
+import { MapboxMapWithRuntime } from '../../src/mapbox';
 import { Source, State } from '@yext/search-headless-react';
-import { Map, Marker } from 'mapbox-gl';
+import mapboxgl, { Map, Marker } from 'mapbox-gl';
 import React from 'react';
 
 jest.mock('@yext/search-headless-react');
@@ -77,6 +78,34 @@ beforeEach(() => {
   jest.spyOn(Marker.prototype, 'getElement').mockReturnValue(document.createElement('div'));
   jest.spyOn(Map.prototype, 'getCenter').mockReturnValue({ lat: 40.741611, lng: -74.005371 } as ReturnType<Map['getCenter']>);
   jest.spyOn(Map.prototype, 'getCanvas').mockReturnValue(mapCanvas);
+});
+
+it('uses the supplied runtime and creates marker elements in the map document', () => {
+  const iframe = document.createElement('iframe');
+  document.body.appendChild(iframe);
+  const mapDocument = iframe.contentDocument as Document;
+  const container = mapDocument.createElement('div');
+  mapDocument.body.appendChild(container);
+  class SuppliedMap extends Map {}
+  const renderPin = jest.fn();
+  const { unmount } = render(
+    <MapboxMapWithRuntime
+      mapboxInstance={{ ...mapboxgl, Map: SuppliedMap }}
+      mapboxAccessToken='TEST_KEY'
+      renderPin={renderPin}
+    />,
+    { container }
+  );
+
+  try {
+    expect(renderPin).toHaveBeenCalledTimes(1);
+    const { container: markerContainer, mapbox } = renderPin.mock.calls[0][0];
+    expect(markerContainer.ownerDocument).toBe(mapDocument);
+    expect(mapbox.getNativeInstance()).toBeInstanceOf(SuppliedMap);
+  } finally {
+    unmount();
+    iframe.remove();
+  }
 });
 
 describe('map canvas accessibility', () => {
