@@ -42,7 +42,7 @@ props
 
 </td><td>
 
-Map options, access token, and the runtime loaded by the caller.
+[MapboxMapWithRuntime()](./search-ui-react.mapboxmapwithruntime.md)<!-- -->.
 
 
 </td></tr>
@@ -51,6 +51,8 @@ Map options, access token, and the runtime loaded by the caller.
 **Returns:**
 
 React.JSX.Element
+
+A React element that renders the map and its search result markers.
 
 ## Remarks
 

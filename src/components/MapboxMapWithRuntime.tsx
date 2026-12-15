@@ -268,7 +268,7 @@ export interface MapboxMapProps<T> {
 }
 
 /**
- * Props for a map whose caller has loaded Mapbox GL.
+ * Props for the {@link MapboxMapWithRuntime} component.
  * @public
  */
 export interface MapboxMapWithRuntimeProps<T> extends MapboxMapProps<T> {
@@ -287,7 +287,8 @@ export interface MapboxMapWithRuntimeProps<T> extends MapboxMapProps<T> {
  * For a map inside an iframe, pass that document's runtime and optionally its `iframeWindow`
  * to trigger a resize when the window changes.
  *
- * @param props - Map options, access token, and the runtime loaded by the caller.
+ * @param props - {@link MapboxMapWithRuntime}.
+ * @returns A React element that renders the map and its search result markers.
  * @public
  */
 export function MapboxMapWithRuntime<T>(props: MapboxMapWithRuntimeProps<T>): React.JSX.Element {

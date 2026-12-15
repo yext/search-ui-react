@@ -50,7 +50,7 @@ Description
 
 </td><td>
 
-Props for a map whose caller has loaded Mapbox GL.
+Props for the [MapboxMapWithRuntime()](./search-ui-react.mapboxmapwithruntime.md) component.
 
 
 </td></tr>
