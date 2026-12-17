@@ -32,20 +32,6 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-{ mapboxAccessToken, mapboxOptions, excludeMapFromTabOrder, PinComponent, renderPin, getCoordinate, onDrag, iframeWindow, allowUpdates, onPinClick, markerOptionsOverride, }
-
-
-</td><td>
-
-(not declared)
-
-
-</td><td>
-
-
-</td></tr>
-<tr><td>
-
 input
 
 
@@ -55,6 +41,8 @@ input
 
 
 </td><td>
+
+[MapboxMapProps](./search-ui-react.mapboxmapprops.md)
 
 
 </td></tr>

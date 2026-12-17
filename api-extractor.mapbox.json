@@ -1,0 +1,15 @@
+{
+  "extends": "./api-extractor.json",
+  "mainEntryPointFilePath": "<projectFolder>/dist/mapbox.d.ts",
+  "apiReport": {
+    "enabled": true,
+    "reportFileName": "search-ui-react-mapbox"
+  },
+  "docModel": {
+    "enabled": true,
+    "apiJsonFilePath": "<projectFolder>/temp/mapbox/search-ui-react-mapbox.api.json"
+  },
+  "dtsRollup": {
+    "enabled": false
+  }
+}
