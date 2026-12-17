@@ -25,6 +25,26 @@
       "require": "./dist/index.js",
       "require.types": "./dist/index.d.ts"
     },
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.mts",
+        "default": "./dist/core.mjs"
+      },
+      "require": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      }
+    },
+    "./mapbox": {
+      "import": {
+        "types": "./dist/mapbox.d.mts",
+        "default": "./dist/mapbox.mjs"
+      },
+      "require": {
+        "types": "./dist/mapbox.d.ts",
+        "default": "./dist/mapbox.js"
+      }
+    },
     "./bundle.css": "./lib/bundle.css",
     "./bundle-no-resets.css": "./lib/bundle-no-resets.css"
   },
@@ -36,15 +56,15 @@
   ],
   "scripts": {
     "build": "rm -rf lib/** && rm -rf dist/** && npm run build:js && npm run build:css && npm run api-extractor && npm run generate-docs && npm run generate-notices",
-    "build:js": "tsup src/index.ts --dts --sourcemap --format esm,cjs && npm run create:lib-esm && npm run create:lib-commonjs",
-    "create:lib-esm": "mkdir -p lib/esm && cp dist/index.mjs dist/index.d.mts dist/index.mjs.map lib/esm",
-    "create:lib-commonjs": "mkdir -p lib/commonjs && cp dist/index.js dist/index.d.ts dist/index.js.map lib/commonjs",
+    "build:js": "tsup src/index.ts src/core.ts src/mapbox.ts --splitting --dts --sourcemap --format esm,cjs && npm run create:lib-esm && npm run create:lib-commonjs",
+    "create:lib-esm": "mkdir -p lib/esm && cp dist/*.mjs dist/*.d.mts dist/*.mjs.map lib/esm",
+    "create:lib-commonjs": "mkdir -p lib/commonjs && cp dist/*.js dist/*.d.ts dist/*.js.map lib/commonjs",
     "build:css": "tailwindcss -o ./lib/bundle.css --minify -c tailwind.config.cjs && tailwindcss -o ./lib/bundle-no-resets.css --minify -c tailwind-no-resets.config.cjs",
     "dev": "tsc --watch -p tsconfig.json",
     "lint": "eslint . --max-warnings=0",
-    "api-extractor": "api-extractor run --local --verbose && npm run copyTypes",
+    "api-extractor": "api-extractor run --local --verbose && api-extractor run --local --verbose --config api-extractor.mapbox.json && npm run copyTypes",
     "copyTypes": "cp dist/index.d.ts dist/index.d.mts && cp dist/index.d.mts lib/esm && cp dist/index.d.ts lib/commonjs",
-    "generate-docs": "api-documenter markdown --input-folder temp --output-folder docs && rm -rf temp",
+    "generate-docs": "api-documenter markdown --input-folder temp --output-folder docs && api-documenter markdown --input-folder temp/mapbox --output-folder docs/mapbox && rm -rf temp",
     "generate-notices": "generate-license-file --config .generatelicensefile.json",
     "prepublishOnly": "npm run build",
     "storybook": "storybook dev --port 6006",

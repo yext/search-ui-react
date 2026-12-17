@@ -4,7 +4,7 @@
 
 ## MapboxMapProps.iframeWindow property
 
-The window object of the iframe where the map should rendered. Must have mapboxgl loaded. If not provided or mapboxgl not loaded, the map will be rendered in the parent window.
+Window of the iframe that contains the map. `MapboxMap` uses `iframeWindow.mapboxgl` when available and falls back to the installed Mapbox GL runtime otherwise.
 
 **Signature:**
 
