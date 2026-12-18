@@ -80,6 +80,15 @@ To use the Component Library's Styling without adding Tailwind to your project, 
 import '@yext/search-ui-react/bundle.css'
 ```
 
+## Mapbox GL
+
+`MapboxMap` from `@yext/search-ui-react` uses the installed Mapbox GL runtime by default.
+When your application loads Mapbox GL itself, use [`MapboxMapWithRuntime`](./docs/mapbox/search-ui-react.mapboxmapwithruntime.md)
+from `@yext/search-ui-react/mapbox`. Load the JavaScript and matching stylesheet in the document
+that hosts the map, then pass the loaded runtime as `mapboxInstance`. For a map inside an iframe,
+use the runtime from that iframe's document. Both components accept the common
+[map options and props](./docs/search-ui-react.mapboxmapprops.md).
+
 ## Compatibility Notes
 
 This library and its dependencies use optional chaining and other modern TS syntax that is not inherently supported by Webpack <5 (e.g. via `create-react-app@4`). Additional Babel plugins are needed for transpiling if using legacy versions.

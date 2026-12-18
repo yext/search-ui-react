@@ -107,7 +107,7 @@ Window
 
 </td><td>
 
-_(Optional)_ The window object of the iframe where the map should rendered. Must have mapboxgl loaded. If not provided or mapboxgl not loaded, the map will be rendered in the parent window.
+_(Optional)_ Window of the iframe that contains the map. `MapboxMap` uses `iframeWindow.mapboxgl` when available and falls back to the installed Mapbox GL runtime otherwise.
 
 
 </td></tr>
