@@ -235,7 +235,7 @@ export interface MapboxMapProps<T> {
   PinComponent?: PinComponent<T>,
   /**
    * Render function for a custom marker on the map. This function takes in an
-   * HTML element and is responible for rendering the pin into that element,
+   * HTML element and is responsible for rendering the pin into that element,
    * which will be used as the marker.
    * By default, the built-in marker image from Mapbox GL is used.
    * This prop should not be used with
@@ -655,7 +655,7 @@ export function MapboxMapWithRuntime<T>(props: MapboxMapWithRuntimeProps<T>): Re
             && canvas.clientWidth > 0
         ) {
           const resolvedOptions = {
-            // these settings are defaults and will be overriden if present on fitBoundsOptions
+            // these settings are defaults and will be overridden if present on fitBoundsOptions
             padding: { top: 50, bottom: 50, left: 50, right: 50 },
             maxZoom: mapboxOptions?.maxZoom ?? 15,
             ...toNativeFitBoundsOptions(mapboxOptions?.fitBoundsOptions),

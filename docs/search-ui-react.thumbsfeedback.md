@@ -42,7 +42,7 @@ props
 
 </td><td>
 
-The configuration for the the feedback component.
+The configuration for the feedback component.
 
 
 </td></tr>

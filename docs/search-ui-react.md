@@ -288,7 +288,7 @@ A component that displays numerical facets applicable to the current vertical se
 
 </td><td>
 
-Renders a component that divide a series of vertical results into chunks across multiple pages and enable user to navigate between those pages.
+Renders a component that divides a series of vertical results into chunks across multiple pages and enables user to navigate between those pages.
 
 
 </td></tr>
@@ -1455,7 +1455,7 @@ Description
 
 </td><td>
 
-The data types use to construct the payload in the analytics event.
+The data types used to construct the payload in the analytics event.
 
 
 </td></tr>

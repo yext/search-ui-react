@@ -51,8 +51,8 @@ export interface StandardFacetsProps {
  * A component that displays simple facets applicable to the current vertical search.
  *
  * @remarks
- * Numerical facets is not included. Hierachical facets will not be display in a
- * tree level structure. Use `excludedFieldIds` to exclude hierachical facets, if any,
+ * Numerical facets are not included. Hierarchical facets will not be displayed in a
+ * tree level structure. Use `excludedFieldIds` to exclude hierarchical facets, if any,
  * when using this component.
  *
  * @param props - {@link StandardFacetsProps}

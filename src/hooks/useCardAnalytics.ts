@@ -14,7 +14,7 @@ import { SearchAction } from '../models/SearchEventPayload';
 export type CardCtaEventType = 'CTA_CLICK' | 'TITLE_CLICK' | 'CITATION_CLICK' | 'DRIVING_DIRECTIONS' | 'VIEW_WEBSITE' | 'TAP_TO_CALL';
 
 /**
- * The data types use to construct the payload in the analytics event.
+ * The data types used to construct the payload in the analytics event.
  *
  * @public
  */

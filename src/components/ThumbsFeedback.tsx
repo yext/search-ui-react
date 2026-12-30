@@ -50,7 +50,7 @@ export const builtInCssClasses: Readonly<ThumbsFeedbackCssClasses> = {
  *
  * @public
  *
- * @param props - The configuration for the the feedback component.
+ * @param props - The configuration for the feedback component.
  * @returns A React element for quality feedback widget.
  */
 export function ThumbsFeedback(props: ThumbsFeedbackProps): React.JSX.Element {

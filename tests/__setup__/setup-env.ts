@@ -15,7 +15,7 @@ afterAll(() => server.close());
 
 const SUPPRESSED_TEST_WARNINGS = [
   /An update to .* inside a test was not wrapped in act\(\.\.\.\)/,
-  /Error occured executing generative direct answer\./,
+  /Error occurred executing generative direct answer\./,
 ];
 
 const SUPPRESSED_TEST_LOGS = [

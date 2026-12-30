@@ -9,7 +9,7 @@ import { useComponentMountStatus } from './useComponentMountStatus';
  * @param executeRequest - Function that executes the network request
  * @param handleRejectedPromise - Function that executes when a rejected promise is received from the request
  *
- * @returns Reponse to the latest request and a function to execute the request in a synchronized manner
+ * @returns Response to the latest request and a function to execute the request in a synchronized manner
  */
 export function useSynchronizedRequest<RequestDataType, ResponseType>(
   executeRequest: (data?: RequestDataType) => Promise<ResponseType | undefined>,
