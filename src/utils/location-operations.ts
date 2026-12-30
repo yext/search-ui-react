@@ -44,7 +44,7 @@ export async function getUserLocation(geolocationOptions?: PositionOptions): Pro
       navigator.geolocation.getCurrentPosition(
         position => resolve(position),
         err => {
-          console.error('Error occured using geolocation API. Unable to determine user\'s location.');
+          console.error('Error occurred using geolocation API. Unable to determine user\'s location.');
           reject(err);
         },
         { ...defaultGeolocationOptions, ...geolocationOptions }

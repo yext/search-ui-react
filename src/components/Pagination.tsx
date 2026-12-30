@@ -49,8 +49,8 @@ const builtInPaginationCssClasses: Readonly<PaginationCssClasses> = {
 };
 
 /**
- * Renders a component that divide a series of vertical results into chunks
- * across multiple pages and enable user to navigate between those pages.
+ * Renders a component that divides a series of vertical results into chunks
+ * across multiple pages and enables user to navigate between those pages.
  *
  * @public
  */

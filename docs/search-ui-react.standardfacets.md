@@ -61,5 +61,5 @@ A React component for facets
 
 ## Remarks
 
-Numerical facets is not included. Hierachical facets will not be display in a tree level structure. Use `excludedFieldIds` to exclude hierachical facets, if any, when using this component.
+Numerical facets are not included. Hierarchical facets will not be displayed in a tree level structure. Use `excludedFieldIds` to exclude hierarchical facets, if any, when using this component.
 

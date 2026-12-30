@@ -4,7 +4,7 @@
 
 ## CardAnalyticsDataType type
 
-The data types use to construct the payload in the analytics event.
+The data types used to construct the payload in the analytics event.
 
 **Signature:**
 
